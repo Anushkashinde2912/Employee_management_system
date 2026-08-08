@@ -46,37 +46,40 @@ public class SecurityConfig {
             // Enable CORS
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            // Configure authorization
+            // Authorization
             .authorizeHttpRequests(auth -> auth
 
                 // Root URL
                 .requestMatchers("/").permitAll()
 
-                // Authentication APIs
+                // Login/Register APIs
                 .requestMatchers("/api/auth/**").permitAll()
+
+                // Employee APIs - temporarily allow without JWT
+                .requestMatchers("/api/employees/**").permitAll()
 
                 // H2 console
                 .requestMatchers("/h2-console/**").permitAll()
 
-                // Everything else requires authentication
+                // All other APIs require authentication
                 .anyRequest().authenticated()
             )
 
-            // JWT authentication is stateless
+            // Stateless session because JWT is used
             .sessionManagement(session ->
                 session.sessionCreationPolicy(
                     SessionCreationPolicy.STATELESS
                 )
             )
 
-            // Allow H2 console to display inside iframe
+            // Allow H2 console iframe
             .headers(headers ->
                 headers.frameOptions(frame ->
                     frame.disable()
                 )
             );
 
-        // Add JWT filter before UsernamePasswordAuthenticationFilter
+        // JWT filter
         http.addFilterBefore(
             jwtFilter,
             UsernamePasswordAuthenticationFilter.class
@@ -126,7 +129,7 @@ public class SecurityConfig {
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
-            new UrlBasedCorsConfigurationSource();
+                new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration(
             "/**",
